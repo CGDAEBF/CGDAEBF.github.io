@@ -1,40 +1,50 @@
-<p id="p">电脑端按Esc键也可以起到change的效果</p>
-<button id="b" onclick="t++;if(p)ri();else up()">down</button><button onclick="u++;p=!p;document.getElementById('b').innerHTML=lis[+p]">change</button><br>
-<canvas id="c" width="600" height="600" style="border:1px solid #000"></canvas><br>
+<button id="b" onclick="type=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],mons=[],rt=100,level=3,po=0;itv=setInterval(draw,50);document.getElementById('b').disabled=true">开始游戏</button>
+<p id="p">0</p>
+<canvas id="c" width="300" height="300" style="border:1px solid #000"></canvas><br>
 <script>
-    let cvs=document.getElementById("c"),c=cvs.getContext("2d"),x=0,y=0,b=0,t=0,p=0,lis=["down","right"],u=0,s=0
-    function f(i,j){
-    if(i==-1||i==25||j==-1||j==25)return -1
-    let a=i,b=j,c=0
-    for(let k=0;k!=3+(i*i+j*j)%13;k++){a=(a+b+c+k)%23;b=(a+b+c+k)%23;c=(a+b+c+k)%23}
-    return a%4
+    let cvs=document.getElementById("c"),c=cvs.getContext("2d"),f=[1,0,-1,0],type=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],mons=[],rt=100,level=3,po=0,itv
+    function cms(){mons.push([0,0]);rt=1000000}
+    function get(i,j){
+    if(i<1||j<1||i>6||j>6)return -1;
+    let a=i*i+2,b=j*j+1,c=1
+    for(let k=0;k<(i+j)%6+5;k++){a=(a+b+c+k)%37;b=(a+b+c+k)%37;c=(a+b+c+k)%37}
+    return c
     }
-    function g(i,j){
-    if(i==-1||j==-1||i==25||j==25)return 1
-    if(i%2==1){
-    if(j%2==1)return 1
-    else return f(i,j-1)==0||f(i,j+1)==2
+    function move(a){
+    let i=mons[a][0],j=mons[a][1]
+    if(type[i][j])type[i][j]=Math.floor(type[i][j]);
+    if(type[i][j]){mons.splice(a,1);type[i][j]--;return 1}
+    if(i==5&&j==5){clearInterval(itv);document.getElementById('b').disabled=false;return 0}
+    if(i==5){mons[a][1]+=0.0625;return 0}
+    if(j==5){mons[a][0]+=0.0625;return 0}
+    if((i+j)%2==0){
+    i++;j++;if((get(i,j))%4==1)mons[a][1]+=0.0625;else if((get(i,j))%4==2)mons[a][0]+=0.0625
+    else {mons[a][Math.round(Math.random())]+=0.0625}
+    }else{
+    i++;if((get(i,j))%4==3)mons[a][1]+=0.0625;else{i--;j++;if((get(i,j))%4==0)mons[a][0]+=0.0625;else mons[a][Math.round(Math.random())]+=0.0625}
+    }return 0}
+    function draw(){
+    cvs.width=cvs.width
+    for(let i=1;i<6;i++)for(let j=1;j<6;j++){if((i+j)%2==0){c.moveTo(i*50,j*50);c.lineTo(i*50+50*f[get(i,j)%4],j*50+50*f[(get(i,j)+1)%4])}}
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+    if(type[i][j]!=Math.floor(type[i][j]))type[i][j]+=0.0625
+    if(type[i][j]<=1){c.strokeRect(i*50+25-13*type[i][j],j*50+25-13*type[i][j],24*type[i][j],24*type[i][j])}
+    if(type[i][j]>1&&type[i][j]<=2){c.strokeRect(i*50+12,j*50+12,24,24);c.moveTo(i*50+12,j*50+12);c.lineTo(i*50+12+24*(type[i][j]-1),j*50+12+24*(type[i][j]-1))}
     }
-    else{
-    if(j%2==0)return 0
-    else return f(i-1,j)==1||f(i+1,j)==3
+    for(let i=0;mons[i];i++){c.strokeRect(mons[i][0]*50+12,mons[i][1]*50+12,24,24)}
+    for(let i=0;mons[i];i++)if(mons[i][0]!=Math.floor(mons[i][0]))mons[i][0]+=0.0625;else if(mons[i][1]!=Math.floor(mons[i][1]))mons[i][1]+=0.0625;else if(move(i))i--
+    if(rt==0){for(let i=0;i<level;i++)setTimeout(cms,500*i);level+=2}
+    else if(rt>30*level&&!mons[0])rt=30*level
+    rt--
+    document.getElementById("p").innerHTML=po;po+=0.0625
+    c.stroke()
     }
+    function click(e){
+    const r=cvs.getBoundingClientRect()
+    const x=Math.floor((e.clientX-r.left)/50)
+    const y=Math.floor((e.clientY-r.top)/50)
+    if(po>=3+Math.floor(type[x][y])){type[x][y]+=0.0625;po-=3+Math.floor(type[x][y])}
     }
-    function draw(){for(let i=0;i!=25;i++)for(let j=0;j!=25;j++)if(g(i,j))c.fillRect(i*24,j*24,24,24);if(!b)c.fillRect(x*24+6,y*24+6,12,12);else c.fillRect(x*24+10,y*24+10,4,4);if(x==24)if(y==24)clear()}
-    function ri(){
-    if(b){if(g(x+1,y)==1){x+=2;b=0}else if(g(x+3,y)==1)x+=2;else{x+=4;b=0}}
-    else{if(g(x+1,y)==0)x+=2;else if(g(x-1,y)!=1)while(g(x-1,y)==0)x-=2;else{b=1;s++;t--}}
-    cvs.width=cvs.width;draw()
-    }
-    function up(){
-    if(b){if(g(x,y+1)==1){y+=2;b=0}else if(g(x,y+3)==1)y+=2;else{y+=4;b=0}}
-    else{if(g(x,y+1)==0)y+=2;else if(g(x,y-1)!=1)while(g(x,y-1)==0)y-=2;else b=1}
-    cvs.width=cvs.width;draw()
-    }
-    function clear(){
-    document.getElementById("p").innerHTML=`你赢了!你的步数:${t+u},你的切换次数:${u},你的移动次数:${t},你的压缩次数:${s}`
-    x=y=b=t=p=u=s=0;cvs.width=cvs.width;draw()
-    }
-    document.onkeydown=function(){u++;p=!p;document.getElementById('b').innerHTML=lis[+p]}
-    draw()
+    cvs.addEventListener('click',click)
+    //TODO:增加层数差价
 </script>
