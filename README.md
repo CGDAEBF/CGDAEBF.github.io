@@ -30,6 +30,7 @@
     if(type[i][j]!=Math.floor(type[i][j]))type[i][j]+=0.0625
     if(type[i][j]<=1){c.strokeRect(i*50+25-13*type[i][j],j*50+25-13*type[i][j],24*type[i][j],24*type[i][j])}
     if(type[i][j]>1&&type[i][j]<=2){c.strokeRect(i*50+12,j*50+12,24,24);c.moveTo(i*50+12,j*50+12);c.lineTo(i*50+12+24*(type[i][j]-1),j*50+12+24*(type[i][j]-1))}
+    if(type[i][j]>2&&type[i][j]<=3){c.strokeRect(i*50+12,j*50+12,24,24);c.moveTo(i*50+12,j*50+12);c.lineTo(i*50+36,j*50+36);c.moveTo(i*50+12,j*50+36);c.lineTo(i*50+12+24*(type[i][j]-2),j*50+36-24*(type[i][j]-2));}
     }
     for(let i=0;mons[i];i++){c.strokeRect(mons[i][0]*50+12,mons[i][1]*50+12,24,24)}
     for(let i=0;mons[i];i++)if(mons[i][0]!=Math.floor(mons[i][0]))mons[i][0]+=0.0625;else if(mons[i][1]!=Math.floor(mons[i][1]))mons[i][1]+=0.0625;else if(move(i))i--
