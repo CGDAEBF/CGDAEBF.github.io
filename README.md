@@ -1,6 +1,5 @@
-<button id="b" onclick="typ=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],mons=[],rt=100,level=3,po=0;itv=setInterval(draw,50);document.getElementById('b').disabled=true">开始游戏</button>
-<p id="p">0</p>
-<canvas id="c" width="300" height="300" style="border:1px solid #000"></canvas><br>
+<button id="b" onclick="typ=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],mons=[],rt=100,level=3,po=0;itv=setInterval(draw,50);document.getElementById('b').disabled=true">开始游戏</button><br>
+<div style="width:300px"><span id="p">0</span><span id="q" style="float:right">0</span><br><canvas id="c" width="300" height="300" style="border:1px solid #000"></canvas></div>
 <script>
     const cvs=document.getElementById("c"),c=cvs.getContext("2d"),f=[1,0,-1,0]
     let typ,mons,rt,level,po,itv
@@ -39,6 +38,7 @@
     else if(Math.max(rt,30*level)==rt)if(!mons[0])rt=30*level
     rt--
     document.getElementById("p").innerHTML=po;po+=0.0625
+    document.getElementById("q").innerHTML=level
     c.stroke()
     }
     function click(e){
